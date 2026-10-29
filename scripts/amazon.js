@@ -4,6 +4,13 @@ import {updateCartQuantity, initSearchBar} from './shared/amazonHeader.js';
 
 loadProductsFetch().then(() => {
   renderProductsGrid();
+}).catch((error) => {
+  console.error('Unable to display products.', error);
+  document.querySelector('.js-products-grid').innerHTML = `
+    <div class="empty-results-message">
+      Products could not be loaded. Please try again later.
+    </div>
+  `;
 });
 
 updateCartQuantity();

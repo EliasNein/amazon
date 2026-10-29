@@ -61,21 +61,38 @@ class Clothing extends Product {
 
 export let products = [];
 
-export function loadProductsFetch() {
-  const promise = fetch(
-    '/api/products'
-  ).then((response) => {
-    return response.json();
-  }).then((productsData) => {
-    products = productsData.map((productDetails) => {
-      if (productDetails.type === 'clothing') {
-        return new Clothing(productDetails);
-      }
-      return new Product(productDetails);
-    });
-  }).catch((error) => {
-    console.log('Unexpected error. Please try again later.');
-  });
+export async function loadProductsFetch() {
+  let productsData;
 
-  return promise;
+  try {
+    const response = await fetch('/api/products');
+    if (!response.ok) {
+      throw new Error(`Product API request failed with status ${response.status}`);
+    }
+    productsData = await response.json();
+  } catch (apiError) {
+    try {
+      const response = await fetch(new URL('../backend/products.json', import.meta.url));
+      if (!response.ok) {
+        throw new Error(`Product data request failed with status ${response.status}`);
+      }
+      productsData = await response.json();
+    } catch (fallbackError) {
+      throw new AggregateError(
+        [apiError, fallbackError],
+        'Unable to load products from the API or the static product data file.'
+      );
+    }
+  }
+
+  if (!Array.isArray(productsData)) {
+    throw new TypeError('Product data must be an array.');
+  }
+
+  products = productsData.map((productDetails) => {
+    if (productDetails.type === 'clothing') {
+      return new Clothing(productDetails);
+    }
+    return new Product(productDetails);
+  });
 }
