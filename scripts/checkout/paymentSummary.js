@@ -1,4 +1,4 @@
-import {cart} from '../../data/cart.js';
+import {cart, calculateCartQuantity, resetCart} from '../../data/cart.js';
 import {getProduct} from '../../data/products.js';
 import {getDeliveryOption} from '../../data/deliveryOptions.js';
 import {formatCurrency} from '../utils/money.js';
@@ -10,6 +10,11 @@ export function renderPaymentSummary() {
 
   cart.forEach((cartItem) => {
     const product = getProduct(cartItem.productId);
+
+    if (!product) {
+      return;
+    }
+
     productPriceCents += product.priceCents * cartItem.quantity;
 
     const deliveryOption = getDeliveryOption(cartItem.deliveryOptionId);
@@ -26,7 +31,7 @@ export function renderPaymentSummary() {
     </div>
 
     <div class="payment-summary-row">
-      <div>Items (3):</div>
+      <div>Items (${calculateCartQuantity()}):</div>
       <div class="payment-summary-money">
         $${formatCurrency(productPriceCents)}
       </div>
@@ -61,7 +66,8 @@ export function renderPaymentSummary() {
     </div>
 
     <button class="place-order-button button-primary
-      js-place-order">
+      js-place-order"
+      ${cart.length === 0 ? 'disabled' : ''}>
       Place your order
     </button>
   `;
@@ -83,12 +89,19 @@ export function renderPaymentSummary() {
         });
 
         const order = await response.json();
+
+        if (!response.ok) {
+          alert(`Order failed: ${order.error}`);
+          return;
+        }
+
         addOrder(order);
+        resetCart();
+
+        window.location.href = 'orders.html';
 
       } catch (error) {
-        console.log('Unexpected error. Try again later.');
+        alert('Unexpected error. Try again later.');
       }
-
-      window.location.href = 'orders.html';
     });
 }

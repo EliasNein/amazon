@@ -102,6 +102,37 @@
   margin-left: 3px;
 }
 
+.quantity-input {
+  width: 40px;
+  margin-left: 3px;
+}
+
+.quantity-input,
+.save-quantity-link {
+  display: none;
+}
+
+.is-editing-quantity .quantity-input,
+.is-editing-quantity .save-quantity-link {
+  display: initial;
+}
+
+.is-editing-quantity .quantity-label,
+.is-editing-quantity .update-quantity-link {
+  display: none;
+}
+
+.empty-cart-message {
+  font-size: 18px;
+  margin-bottom: 15px;
+}
+
+.view-products-link {
+  display: inline-block;
+  text-decoration: none;
+  padding: 8px 18px;
+}
+
 @media (max-width: 1000px) {
   .delivery-options {
     grid-column: 1 / span 2;
@@ -180,4 +211,9 @@
 
   margin-top: 11px;
   margin-bottom: 15px;
+}
+
+.place-order-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

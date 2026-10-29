@@ -16,6 +16,7 @@ describe('test suite: renderOrderSummary', () => {
     spyOn(localStorage, 'setItem');
 
     document.querySelector('.js-test-container').innerHTML = `
+      <div class="js-return-to-home-link"></div>
       <div class="js-order-summary"></div>
       <div class="js-payment-summary"></div>
     `;
@@ -63,6 +64,22 @@ describe('test suite: renderOrderSummary', () => {
     ).not.toEqual(null);
     expect(cart.length).toEqual(1);
     expect(cart[0].productId).toEqual(productId2);
+
+    document.querySelector('.js-test-container').innerHTML = '';
+  });
+
+  it('updates the quantity', () => {
+    document.querySelector(`.js-update-link-${productId1}`).click();
+    document.querySelector(`.js-quantity-input-${productId1}`).value = '5';
+    document.querySelector(`.js-save-link-${productId1}`).click();
+
+    expect(cart[0].quantity).toEqual(5);
+    expect(
+      document.querySelector(`.js-product-quantity-${productId1}`).innerText
+    ).toContain('Quantity: 5');
+    expect(
+      document.querySelector('.js-return-to-home-link').innerText
+    ).toEqual('6 items');
 
     document.querySelector('.js-test-container').innerHTML = '';
   });

@@ -1,17 +1,34 @@
-import {cart, removeFromCart, updateDeliveryOption} from '../../data/cart.js';
+import {cart, removeFromCart, updateDeliveryOption, updateQuantity} from '../../data/cart.js';
 import {getProduct} from '../../data/products.js';
 import {formatCurrency} from '../utils/money.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 import {deliveryOptions, getDeliveryOption} from '../../data/deliveryOptions.js';
 import {renderPaymentSummary} from './paymentSummary.js';
+import {renderCheckoutHeader} from './checkoutHeader.js';
 
 export function renderOrderSummary() {
+  if (cart.length === 0) {
+    document.querySelector('.js-order-summary').innerHTML = `
+      <div class="empty-cart-message">
+        Your cart is empty.
+      </div>
+      <a class="view-products-link button-primary" href="amazon.html">
+        View products
+      </a>
+    `;
+    return;
+  }
+
   let cartSummaryHTML = '';
 
   cart.forEach((cartItem) => {
     const productId = cartItem.productId;
 
     const matchingProduct = getProduct(productId);
+
+    if (!matchingProduct) {
+      return;
+    }
 
     const deliveryOptionId = cartItem.deliveryOptionId;
 
@@ -50,8 +67,20 @@ export function renderOrderSummary() {
               <span>
                 Quantity: <span class="quantity-label">${cartItem.quantity}</span>
               </span>
-              <span class="update-quantity-link link-primary">
+              <span class="update-quantity-link link-primary js-update-link
+                js-update-link-${matchingProduct.id}"
+                data-product-id="${matchingProduct.id}">
                 Update
+              </span>
+              <input class="quantity-input js-quantity-input
+                js-quantity-input-${matchingProduct.id}"
+                type="number" min="1" max="100"
+                value="${cartItem.quantity}"
+                data-product-id="${matchingProduct.id}">
+              <span class="save-quantity-link link-primary js-save-link
+                js-save-link-${matchingProduct.id}"
+                data-product-id="${matchingProduct.id}">
+                Save
               </span>
               <span class="delete-quantity-link link-primary js-delete-link
                 js-delete-link-${matchingProduct.id}"
@@ -123,12 +152,37 @@ export function renderOrderSummary() {
         const productId = link.dataset.productId;
         removeFromCart(productId);
 
+        renderCheckoutHeader();
+        renderOrderSummary();
+        renderPaymentSummary();
+      });
+    });
+
+  document.querySelectorAll('.js-update-link')
+    .forEach((link) => {
+      link.addEventListener('click', () => {
+        const productId = link.dataset.productId;
+
         const container = document.querySelector(
           `.js-cart-item-container-${productId}`
         );
-        container.remove();
+        container.classList.add('is-editing-quantity');
+      });
+    });
 
-        renderPaymentSummary();
+  document.querySelectorAll('.js-save-link')
+    .forEach((link) => {
+      link.addEventListener('click', () => {
+        saveQuantity(link.dataset.productId);
+      });
+    });
+
+  document.querySelectorAll('.js-quantity-input')
+    .forEach((input) => {
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          saveQuantity(input.dataset.productId);
+        }
       });
     });
 
@@ -141,4 +195,22 @@ export function renderOrderSummary() {
         renderPaymentSummary();
       });
     });
+}
+
+function saveQuantity(productId) {
+  const quantityInput = document.querySelector(
+    `.js-quantity-input-${productId}`
+  );
+  const newQuantity = Number(quantityInput.value);
+
+  if (!Number.isInteger(newQuantity) || newQuantity < 1 || newQuantity > 100) {
+    alert('Quantity must be between 1 and 100');
+    return;
+  }
+
+  updateQuantity(productId, newQuantity);
+
+  renderCheckoutHeader();
+  renderOrderSummary();
+  renderPaymentSummary();
 }
