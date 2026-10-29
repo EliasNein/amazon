@@ -1,5 +1,3 @@
-// Kleiner Server ohne Abhängigkeiten: liefert die Seiten aus und stellt die API bereit.
-// Start: node server.js  (oder: npm start)
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -62,7 +60,6 @@ function readBody(req) {
   });
 }
 
-// Prüft den Warenkorb und baut daraus eine Bestellung.
 function createOrder(cart, products) {
   if (!Array.isArray(cart) || cart.length === 0) {
     return {error: 'Cart must be a non-empty array'};
@@ -104,10 +101,6 @@ async function handleApi(req, res, pathname) {
     return sendText(res, 200, 'Amazon backend is running');
   }
 
-  if (pathname === '/api/cart' && req.method === 'GET') {
-    return sendText(res, 200, 'cart');
-  }
-
   if (pathname === '/api/products' && req.method === 'GET') {
     return sendJson(res, 200, await readJson(PRODUCTS_FILE, []));
   }
@@ -139,7 +132,6 @@ async function handleApi(req, res, pathname) {
   return sendJson(res, 404, {error: 'Not found'});
 }
 
-// Nur die Website-Dateien ausliefern, nicht den Server-Code, backend/ oder Dotfiles (.git).
 function isServable(relativePath) {
   const segments = relativePath.split(path.sep);
   if (segments.some((segment) => segment.startsWith('.'))) {
