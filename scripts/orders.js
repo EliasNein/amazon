@@ -72,7 +72,7 @@ function renderOrders() {
         button.innerHTML = 'Added';
         setTimeout(() => {
           button.innerHTML = `
-            <img class="buy-again-icon" src="images/icons/buy-again.png">
+            <img class="buy-again-icon" src="images/icons/buy-again.png" alt="">
             <span class="buy-again-message">Buy it again</span>
           `;
         }, 1000);
@@ -97,7 +97,7 @@ function productsListHTML(order) {
 
     html += `
       <div class="product-image-container">
-        <img src="${product.image}">
+        <img src="${product.image}" alt="${product.name}">
       </div>
 
       <div class="product-details">
@@ -112,7 +112,7 @@ function productsListHTML(order) {
         </div>
         <button class="buy-again-button button-primary js-buy-again"
           data-product-id="${product.id}">
-          <img class="buy-again-icon" src="images/icons/buy-again.png">
+          <img class="buy-again-icon" src="images/icons/buy-again.png" alt="">
           <span class="buy-again-message">Buy it again</span>
         </button>
       </div>

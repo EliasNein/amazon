@@ -5,9 +5,11 @@ Ein Amazon-Shop-Klon als Lernprojekt, gebaut mit reinem HTML, CSS und JavaScript
 ## Features
 
 - **Produktübersicht** (`amazon.html`): Produkte werden dynamisch gerendert, inkl. Bewertungssternen, Preis, Mengenauswahl und „Add to Cart“.
-- **Warenkorb**: Wird im `localStorage` gespeichert und bleibt über Seitenaufrufe hinweg erhalten.
-- **Checkout** (`checkout.html`): Bestellübersicht mit Mengen- und Lieferoptionen (7 Tage kostenlos, 3 Tage für $4.99, 1 Tag für $9.99) sowie Zahlungsübersicht.
-- **Bestellungen** (`orders.html`) und **Tracking** (`tracking.html`).
+- **Suche**: Über die Suchleiste nach Produktname oder Keywords filtern (`amazon.html?search=...`).
+- **Warenkorb**: Wird im `localStorage` gespeichert und bleibt über Seitenaufrufe hinweg erhalten. Die Anzahl steht oben im Header.
+- **Checkout** (`checkout.html`): Bestellübersicht mit Mengen- und Lieferoptionen (7 Tage kostenlos, 3 Tage für $4.99, 1 Tag für $9.99) sowie Zahlungsübersicht. Mengen lassen sich über „Update“ ändern.
+- **Bestellungen** (`orders.html`): Alle aufgegebenen Bestellungen mit Datum, Gesamtpreis und „Buy it again“.
+- **Tracking** (`tracking.html`): Lieferdatum und Fortschritt (Preparing, Shipped, Delivered) für ein Produkt aus einer Bestellung.
 - **Produktklassen**: `Product` und `Clothing` (mit Größentabelle) per Vererbung.
 - **Unit-Tests** mit Jasmine.
 
@@ -16,7 +18,10 @@ Ein Amazon-Shop-Klon als Lernprojekt, gebaut mit reinem HTML, CSS und JavaScript
 ```
 amazon.html, checkout.html,
 orders.html, tracking.html   Seiten
-scripts/                     Seitenlogik (amazon.js, checkout.js, checkout/, utils/)
+scripts/                     Seitenlogik (amazon.js, checkout.js, orders.js, tracking.js)
+scripts/checkout/            Checkout-Header, Bestell- und Zahlungsübersicht
+scripts/shared/              Header mit Warenkorb-Anzahl und Suche
+scripts/utils/               Hilfsfunktionen (Währung)
 data/                        Produkte, Warenkorb, Lieferoptionen, Bestellungen
 server.js                    Webserver und API
 backend/products.json        Produktdaten
@@ -48,7 +53,7 @@ Das Projekt bringt ein eigenes kleines Backend mit ([server.js](server.js), ohne
 | Endpoint | Beschreibung |
 | --- | --- |
 | `GET /api/products` | Alle Produkte (aus `backend/products.json`) |
-| `POST /api/orders` | Legt eine Bestellung an. Body: `{"cart": [{"productId", "quantity", "deliveryOptionId"}]}`. Der Server prüft Produkt, Menge und Lieferoption und berechnet die geschätzte Lieferzeit. |
+| `POST /api/orders` | Legt eine Bestellung an. Body: `{"cart": [{"productId", "quantity", "deliveryOptionId"}]}`. Der Server prüft Produkt, Menge und Lieferoption und berechnet die geschätzte Lieferzeit sowie den Gesamtpreis inkl. 10 % Steuer (`totalCostCents`). |
 | `GET /api/orders` | Alle gespeicherten Bestellungen (in `backend/orders.json`, nicht im Repo) |
 
-Weiterhin extern eingebunden sind `dayjs` und ein Hilfsmodul von `unpkg.com` (in `scripts/checkout/orderSummary.js`), dafür ist eine Internetverbindung nötig.
+Weiterhin extern eingebunden ist `dayjs` von `unpkg.com`, dafür ist eine Internetverbindung nötig.

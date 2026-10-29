@@ -70,7 +70,7 @@ function renderTracking() {
       Quantity: ${productDetails.quantity}
     </div>
 
-    <img class="product-image" src="${product.image}">
+    <img class="product-image" src="${product.image}" alt="${product.name}">
 
     <div class="progress-labels-container">
       <div class="progress-label ${percentProgress < 50 ? 'current-status' : ''}">
