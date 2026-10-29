@@ -9,7 +9,11 @@ const PORT = process.env.PORT || 3000;
 const PRODUCTS_FILE = path.join(ROOT, 'backend', 'products.json');
 const ORDERS_FILE = path.join(ROOT, 'backend', 'orders.json');
 
-const DELIVERY_DAYS = {'1': 7, '2': 3, '3': 1};
+const DELIVERY_OPTIONS = {
+  '1': {days: 7, priceCents: 0},
+  '2': {days: 3, priceCents: 499},
+  '3': {days: 1, priceCents: 999}
+};
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const MIME_TYPES = {
@@ -67,30 +71,39 @@ function createOrder(cart, products) {
 
   const orderTime = new Date();
   const orderProducts = [];
+  let productPriceCents = 0;
+  let shippingPriceCents = 0;
 
   for (const item of cart) {
-    if (!products.some((product) => product.id === item?.productId)) {
+    const product = products.find((product) => product.id === item?.productId);
+    if (!product) {
       return {error: `Unknown product: ${item?.productId}`};
     }
     if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 100) {
       return {error: 'Quantity must be an integer between 1 and 100'};
     }
-    const days = DELIVERY_DAYS[item.deliveryOptionId];
-    if (!days) {
+    const deliveryOption = DELIVERY_OPTIONS[item.deliveryOptionId];
+    if (!deliveryOption) {
       return {error: `Unknown delivery option: ${item.deliveryOptionId}`};
     }
+
+    productPriceCents += product.priceCents * item.quantity;
+    shippingPriceCents += deliveryOption.priceCents;
 
     orderProducts.push({
       productId: item.productId,
       quantity: item.quantity,
-      estimatedDeliveryTime: new Date(orderTime.getTime() + days * DAY_MS).toISOString()
+      estimatedDeliveryTime: new Date(orderTime.getTime() + deliveryOption.days * DAY_MS).toISOString()
     });
   }
+
+  const totalBeforeTaxCents = productPriceCents + shippingPriceCents;
 
   return {
     order: {
       id: crypto.randomUUID(),
       orderTime: orderTime.toISOString(),
+      totalCostCents: Math.round(totalBeforeTaxCents + totalBeforeTaxCents * 0.1),
       products: orderProducts
     }
   };

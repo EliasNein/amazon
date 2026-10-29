@@ -21,6 +21,10 @@
   row-gap: 50px;
 }
 
+.no-orders-message {
+  font-size: 18px;
+}
+
 .order-header {
   background-color: rgb(240, 242, 242);
   border: 1px solid rgb(213, 217, 217);
