@@ -1,6 +1,6 @@
 import {getOrder} from '../data/orders.js';
 import {getProduct, loadProductsFetch} from '../data/products.js';
-import {updateCartQuantity} from './shared/amazonHeader.js';
+import {updateCartQuantity, initSearchBar} from './shared/amazonHeader.js';
 import dayjs from 'https://unpkg.com/supersimpledev@8.5.0/dayjs/esm/index.js';
 
 async function loadPage() {
@@ -11,6 +11,7 @@ async function loadPage() {
 loadPage();
 
 updateCartQuantity();
+initSearchBar();
 
 function renderTracking() {
   const url = new URL(window.location.href);

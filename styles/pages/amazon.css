@@ -50,6 +50,12 @@
   }
 }
 
+.empty-results-message {
+  grid-column: 1 / -1;
+  padding: 40px 25px;
+  font-size: 18px;
+}
+
 .product-container {
   padding-top: 40px;
   padding-bottom: 25px;

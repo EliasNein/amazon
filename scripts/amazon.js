@@ -1,17 +1,40 @@
 import {addToCart} from '../data/cart.js';
 import {products, loadProductsFetch} from '../data/products.js';
-import {updateCartQuantity} from './shared/amazonHeader.js';
+import {updateCartQuantity, initSearchBar} from './shared/amazonHeader.js';
 
 loadProductsFetch().then(() => {
   renderProductsGrid();
 });
 
 updateCartQuantity();
+initSearchBar();
 
 function renderProductsGrid() {
   let productsHTML = '';
 
-  products.forEach((product) => {
+  const url = new URL(window.location.href);
+  const search = url.searchParams.get('search');
+
+  let filteredProducts = products;
+
+  if (search) {
+    const searchText = search.toLowerCase();
+
+    filteredProducts = products.filter((product) => {
+      let matchingKeyword = false;
+
+      product.keywords.forEach((keyword) => {
+        if (keyword.toLowerCase().includes(searchText)) {
+          matchingKeyword = true;
+        }
+      });
+
+      return matchingKeyword ||
+        product.name.toLowerCase().includes(searchText);
+    });
+  }
+
+  filteredProducts.forEach((product) => {
     productsHTML += `
       <div class="product-container">
         <div class="product-image-container">
@@ -66,6 +89,14 @@ function renderProductsGrid() {
       </div>
     `;
   });
+
+  if (filteredProducts.length === 0) {
+    productsHTML = `
+      <div class="empty-results-message">
+        No products matched your search.
+      </div>
+    `;
+  }
 
   document.querySelector('.js-products-grid').innerHTML = productsHTML;
 
