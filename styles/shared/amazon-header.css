@@ -65,6 +65,17 @@
   margin-left: 10px;
   margin-right: 10px;
   display: flex;
+  border-radius: 4px;
+}
+
+/* Outline around the whole search bar (input + button)
+   instead of only around the input. */
+.amazon-header-middle-section:focus-within {
+  outline: 2px solid rgb(255, 153, 0);
+}
+
+.search-bar:focus {
+  outline: none;
 }
 
 .search-bar {
